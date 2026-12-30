@@ -1,0 +1,292 @@
+"""Daftar field & label yang dipakai bersama oleh form (halaman/form.py), generator PDF, dan impor/ekspor Excel (excel.py).
+Sudah disinkronkan untuk template: EP 1, Pertamina Hulu Mahakam (PHM), & PHR (FTW_F002 / F-003).
+"""
+
+# (kunci, label, tipe)   tipe: teks | tgl | jk
+IDENTITAS = [
+    ("nama", "Nama", "teks"),
+    ("tgl_lahir", "Tanggal lahir", "tgl"),
+    ("jk", "Jenis kelamin (L/P)", "jk"),
+    ("no_pendaftaran", "No. pendaftaran", "teks"),
+    ("perusahaan", "Perusahaan", "teks"),
+    ("jabatan", "Jabatan / Pekerjaan", "teks"),
+    ("objek_pekerjaan", "Objek pekerjaan", "teks"),
+    ("lama_pekerjaan", "Lama pekerjaan", "teks"),
+    ("shift", "Shift / non-shift", "teks"),
+    ("lokasi_kerja", "Lokasi kerja", "teks"),
+    ("instalasi", "Instalasi", "teks"),
+    ("type_pekerjaan", "Type pekerjaan (Office/Field)", "teks"),
+    ("tgl_periksa", "Tanggal pemeriksaan", "tgl"),
+    ("tgl_follow_up", "Tanggal follow up (PHR)", "tgl"),
+    ("lokasi_pemeriksaan", "Lokasi pemeriksaan", "teks"),
+    ("dokter", "Dokter pemeriksa", "teks"),
+    ("matriks", "Matriks (PHR F-003)", "teks"),
+    ("prosedur", "Prosedur pemeriksaan (PHR F-003)", "teks"),
+    ("provider_nama", "Nama provider / klinik", "teks"),
+    ("provider_alamat", "Alamat provider", "teks"),
+    ("provider_telp", "No. telp provider", "teks"),
+]
+
+VITAL = [
+    ("kesadaran", "Kesadaran (GCS)"),
+    ("td_sis", "TD sistolik"),
+    ("td_dia", "TD diastolik"),
+    ("spo2", "Saturasi oksigen (%)"),
+    ("nadi", "Nadi"),
+    ("irama_nadi", "Irama nadi"),
+    ("napas", "Napas"),
+    ("suhu", "Suhu"),
+    ("bb", "Berat badan"),
+    ("tb", "Tinggi badan"),
+    ("bmi_standar", "Standar BMI"),
+    ("status_gizi", "Status gizi"),
+    ("bbi", "Berat badan ideal"),
+    ("lingkar_perut", "Lingkar perut"),
+    ("romberg", "Romberg (tanda vital)"),
+    ("anemis", "Anemis"),
+    ("icteric", "Icteric"),
+    ("cyanotic", "Cyanotic"),
+    ("pupil_diameter", "Pupil diameter"),
+    ("pupil_ukuran", "Pupil (Midriasis/Miosis)"),
+    ("pupil_refleks", "Pupil refleks cahaya"),
+    ("cardio_awal", "Cardio awal"),
+    ("cardio_awal_skor", "Cardio awal skor"),
+    ("cardio_perubahan", "Cardio perubahan"),
+    ("cardio_perubahan_skor", "Cardio perubahan skor"),
+]
+
+VISUS = [
+    ("tk_kanan", "Visus tanpa koreksi - Kanan (VOD)"),
+    ("tk_kiri", "Visus tanpa koreksi - Kiri (VOS)"),
+    ("tk_keduanya", "Visus tanpa koreksi - Kedua mata"),
+    ("dk_kanan", "Visus dengan koreksi - Kanan"),
+    ("dk_kiri", "Visus dengan koreksi - Kiri"),
+    ("dk_keduanya", "Visus dengan koreksi - Kedua mata"),
+    ("depth", "Depth perception"),
+    ("tonometri_od", "Tonometri OD"),
+    ("tonometri_os", "Tonometri OS"),
+    ("lapang_od", "Lapang pandang OD"),
+    ("lapang_os", "Lapang pandang OS"),
+    ("buta_warna", "Tes buta warna"),
+]
+
+NAMA_MENTAL = {
+    "observasi": "Observasi umum (Kooperatif, sikap, penampilan)",
+    "emosi": "Emosi (Depresi, maniak, cemas, marah)",
+    "isi_fikiran": "Isi fikiran (Delusi, obsesi, fobia, dll.)",
+    "insight": "Insight",
+    "persepsi": "Persepsi (Ilusi, halusinasi, fiksasi)",
+    "depersonalisasi": "Depersonalisasi",
+    "orientasi": "Orientasi (Waktu, lokasi, tempat, orang)",
+    "gejala_ep": "Gejala psikis dilingkari (EP)",
+    "psikologis_kelainan": "Kondisi psikologis - kelainan (PHM)",
+}
+
+LABEL_FISIK = {
+    "gigi_mulut": "Gigi & mulut",
+    "kgb_leher": "KGB leher",
+    "kgb_axilla": "KGB axilla",
+    "kgb_inguinal": "KGB inguinal",
+    "inspeksi_thorax": "Inspeksi / bentuk dada",
+    "perkusi_thorax": "Perkusi thorax",
+    "paru": "Paru / auskultasi thorax",
+    "ronchi": "Ronchi",
+    "wheezing": "Wheezing",
+    "ictus_cordis": "Ictus cordis",
+    "batas_jantung": "Batas jantung",
+    "jantung": "Jantung / Cor (auskultasi)",
+    "inspeksi_abdomen": "Inspeksi abdomen",
+    "bising_usus": "Bising usus",
+    "nyeri_tekan": "Nyeri tekan abdomen",
+    "nyeri_lepas": "Nyeri lepas abdomen",
+    "hepar": "Hepar",
+    "lien": "Lien",
+    "ascites": "Ascites",
+    "tumor": "Tumor abdomen",
+    "ginjal": "Ginjal",
+    "ballotement": "Ballotement",
+    "nyeri_ketok_cva": "Nyeri ketok CVA",
+    "perkemihan": "Sistem perkemihan (PHR)",
+    "pencernaan": "Sistem pencernaan (PHR)",
+    "haemorhoid": "Haemorhoid",
+    "colok_dubur": "Colok dubur / rectal",
+    "genitalia_l": "Genitalia laki-laki",
+    "genitalia_p": "Genitalia perempuan",
+    "refleks_fisiologis": "Refleks fisiologis",
+    "refleks_patologis": "Refleks patologis",
+    "lasseque_kerniq": "Lasseque / Kerniq",
+    "motorik": "Motorik / sensorik (EP/PHR)",
+    "keseimbangan": "Keseimbangan (PHR)",
+    "vascular_perifer": "Vascular perifer",
+    "tulang_belakang": "Tulang belakang",
+    "ekstremitas_atas": "Ekstremitas atas",
+    "ekstremitas_bawah": "Ekstremitas bawah",
+    "telinga_kiri": "Telinga kiri",
+    "telinga_kanan": "Telinga kanan",
+}
+
+GRUP_FISIK = {
+    "Kepala, mata, leher & THT": [
+        "kulit", "kepala", "mata", "telinga_kiri", "telinga_kanan",
+        "hidung", "tonsil", "pharynx", "gigi_mulut", "thyroid",
+        "mammae", "kgb_leher", "kgb_axilla", "kgb_inguinal",
+    ],
+    "Thorax & jantung": [
+        "inspeksi_thorax", "perkusi_thorax", "paru", "ronchi",
+        "wheezing", "ictus_cordis", "batas_jantung", "jantung",
+    ],
+    "Abdomen, pencernaan & perkemihan": [
+        "inspeksi_abdomen", "bising_usus", "nyeri_tekan", "nyeri_lepas",
+        "hepar", "lien", "ascites", "tumor", "ginjal", "ballotement",
+        "nyeri_ketok_cva", "perkemihan", "pencernaan", "hernia",
+        "haemorhoid", "colok_dubur",
+    ],
+    "Genitalia (PHM)": ["genitalia_l", "genitalia_p"],
+    "Muskuloskeletal & neurologis": [
+        "ekstremitas_atas", "ekstremitas_bawah", "tulang_belakang",
+        "refleks_fisiologis", "refleks_patologis", "lasseque_kerniq",
+        "motorik", "keseimbangan", "vascular_perifer",
+    ],
+}
+
+LAB_DARAH = {
+    "hb": "Hemoglobin",
+    "eritrosit": "Eritrosit",
+    "ht": "Hematokrit",
+    "leukosit": "Leukosit",
+    "trombosit": "Trombosit",
+    "led": "LED [PHM]",
+    "mcv": "MCV",
+    "mch": "MCH",
+    "mchc": "MCHC",
+    "gol_darah": "Golongan darah",
+    "basofil": "Basofil (%)",
+    "eosinofil": "Eosinofil (%)",
+    "segmen": "Neutrofil segmen (%)",
+    "limfosit": "Limfosit (%)",
+    "monosit": "Monosit (%)",
+    "basofil_abs": "Basofil total",
+    "eosinofil_abs": "Eosinofil total",
+    "limfosit_abs": "Limfosit total",
+    "monosit_abs": "Monosit total",
+    "neutrofil_abs": "Neutrofil total",
+}
+
+LAB_KIMIA = {
+    "gdp": "Gula darah puasa",
+    "gd2pp": "Gula darah 2 jam PP",
+    "hba1c": "HbA1c",
+    "kreatinin": "Kreatinin",
+    "ureum": "Ureum",
+    "asam_urat": "Asam urat",
+    "sgot": "AST / SGOT",
+    "sgpt": "ALT / SGPT",
+    "bil_total": "Bilirubin total",
+    "bil_direk": "Bilirubin direk",
+    "bil_indirek": "Bilirubin indirek",
+    "kolinesterase": "Kolinesterase",
+    "alp": "Alkali fosfatase",
+    "ggt": "Gamma GT",
+    "protein_total": "Protein total",
+    "albumin": "Albumin",
+    "tg": "Trigliserida",
+    "chol": "Kolesterol total",
+    "hdl": "HDL",
+    "ldl": "LDL",
+}
+
+LAB_URIN = {
+    "warna": "Warna",
+    "kejernihan": "Kejernihan",
+    "rbc_info": "RBC information",
+    "bj": "Berat jenis",
+    "ph": "pH",
+    "leukosit_esterase": "Leukosit esterase",
+    "nitrit": "Nitrit",
+    "protein": "Protein",
+    "glukosa": "Glukosa / reduksi",
+    "albumin": "Albumin urin [PHM]",
+    "keton": "Keton",
+    "urobilinogen": "Urobilinogen",
+    "bilirubin": "Bilirubin",
+    "mikroalbumin": "Mikroalbumin",
+    "sed_leukosit": "Sedimen leukosit (LU)",
+    "sed_eritrosit": "Sedimen eritrosit (EU)",
+    "silinder": "Silinder / casts",
+    "epitel": "Epitel",
+    "kristal": "Kristal",
+    "bakteri": "Bakteri",
+    "jamur": "Jamur",
+    "lainnya": "Lain-lain",
+}
+
+LAB_IMUN = {
+    "hbsag": "HBsAg",
+    "anti_hbs": "Anti-HBs",
+    "kehamilan": "Tes kehamilan [PHM]",
+}
+
+LAB_NARKOBA = {
+    "amphetamine": "Amphetamine",
+    "thc": "THC / Marijuana",
+    "morphine": "Morphine / Opiates",
+    "benzo": "Benzodiazepines",
+    "meth": "Methamphetamine",
+    "cocaine": "Cocaine",
+}
+
+# sel bebas kolom Feses di template PHM (nomor baris tabel)
+FESES_BARIS = (57, 58, 61, 63, 64, 65)
+FESES_LABEL = ("Makroskopis 1", "Makroskopis 2", "Mikroskopis 1", "Mikroskopis 2", "Mikroskopis 3", "Mikroskopis 4")
+
+# (kunci, label, tipe)   tipe: area | tri | teks
+PENUNJANG = [
+    ("thorax", "Foto thorax - hasil", "teks"),
+    ("thorax_ok", "Foto thorax - status", "tri"),
+    ("usg", "USG abdomen - hasil", "teks"),
+    ("usg_ok", "USG abdomen - status", "tri"),
+    ("ekg", "EKG - hasil", "teks"),
+    ("ekg_ok", "EKG - status", "tri"),
+    ("treadmill", "Treadmill - hasil", "teks"),
+    ("treadmill_ok", "Treadmill - status", "tri"),
+    ("pap_smear_status", "Pap smear - status [PHR]", "teks"),
+    ("pap_smear_ket", "Pap smear - keterangan", "teks"),
+    ("mammography_status", "Mammography - status [PHR]", "teks"),
+    ("mammography_ket", "Mammography - keterangan", "teks"),
+    ("usg_mammae_status", "USG mammae - status [PHR]", "teks"),
+    ("usg_mammae_ket", "USG mammae - keterangan", "teks"),
+    ("colonoscopy_status", "Colonoscopy - status [PHR]", "teks"),
+    ("colonoscopy_ket", "Colonoscopy - keterangan", "teks"),
+    ("audiometri.kesimpulan", "Audiometri kesimpulan", "teks"),
+    ("spiro_kesimpulan", "Spirometri kesimpulan", "teks"),
+    ("kebugaran_metode", "Kebugaran metode", "teks"),
+    ("kebugaran_metode_lain", "Kebugaran metode lain", "teks"),
+    ("kebugaran_hasil", "Kebugaran hasil", "teks"),
+    ("framingham", "Framingham", "teks"),
+    ("skor_kv_jakarta", "Skor KV Jakarta", "teks"),
+]
+SPIRO = {"vc": "VC", "fvc": "FVC", "fev1": "FEV1", "fev1fvc": "FEV1/FVC"}
+
+DERAJAT = {
+    "": "— belum dipilih —",
+    "P1": "P1 Tidak ditemukan kelainan medis",
+    "P2": "P2 Kelainan medis yang tidak serius",
+    "P3": "P3 Kelainan medis, risiko kesehatan rendah",
+    "P4": "P4 Kelainan medis bermakna, risiko sedang",
+    "P5": "P5 Kelainan medis serius, risiko tinggi",
+    "P6": "P6 Keterbatasan fisik/psikis untuk jabatannya",
+    "P7": "P7 Tidak dapat bekerja (perawatan/izin sakit)",
+}
+KELAIKAN = {
+    None: "— belum dipilih —",
+    1: "1 Laik bekerja untuk posisi saat ini",
+    2: "2 Laik bekerja untuk posisi saat ini dengan catatan",
+    3: "3 Laik dengan penyesuaian/pembatasan pekerjaan",
+    4: "4 Tidak laik bekerja untuk sementara",
+    5: "5 Tidak laik bekerja untuk posisi saat ini",
+}
+RISIKO_EP = {
+    None: "— belum dipilih —",
+    "tidak": "Tidak ada risiko signifikan",
+    "signifikan": "Ada risiko signifikan",
+}

@@ -1,0 +1,308 @@
+{
+  "identitas": {
+    "nama": "BUDI CONTOH",
+    "tgl_lahir": "1990-05-17",
+    "jk": "L",
+    "perusahaan": "PT. CONTOH JAYA",
+    "jabatan": "Operator",
+    "objek_pekerjaan": "Rig",
+    "lama_pekerjaan": "5 tahun",
+    "shift": "Shift",
+    "lokasi_kerja": "Handil",
+    "instalasi": "Offshore",
+    "no_pendaftaran": "R00000001",
+    "tgl_periksa": "2026-11-10",
+    "lokasi_pemeriksaan": "RS Pertamina Balikpapan",
+    "dokter": "dr. CONTOH PEMERIKSA"
+  },
+  "vital": {
+    "kesadaran": "Compos mentis",
+    "td_sis": "120",
+    "td_dia": "80",
+    "nadi": "72",
+    "napas": "18",
+    "suhu": "36,5",
+    "bb": "70",
+    "tb": "170",
+    "lingkar_perut": "84",
+    "romberg": "negatif",
+    "anemis": "Tidak",
+    "ikterik": "Tidak",
+    "sianosis": "Tidak",
+    "pupil_diameter": "3 mm / 3 mm",
+    "pupil_reaksi": "Normal"
+  },
+  "mental": {
+    "obs": true,
+    "emosi": true,
+    "pikiran": true,
+    "insight": true,
+    "persepsi": true,
+    "deperson": true,
+    "orientasi": true,
+    "psikologis": "Normal"
+  },
+  "fisik": {
+    "kulit": {
+      "ok": true,
+      "ket": "Normal"
+    },
+    "kepala": {
+      "ok": true,
+      "ket": "Normal"
+    },
+    "telinga_kiri": {
+      "ok": true,
+      "ket": ""
+    },
+    "telinga_kanan": {
+      "ok": true,
+      "ket": ""
+    },
+    "hidung": {
+      "ok": false,
+      "ket": "Deviasi septum nasi"
+    },
+    "tonsil": {
+      "ok": true,
+      "ket": ""
+    },
+    "pharynx": {
+      "ok": true,
+      "ket": ""
+    },
+    "gigi_mulut": {
+      "ok": true,
+      "ket": ""
+    },
+    "thyroid": {
+      "ok": true,
+      "ket": ""
+    },
+    "kgb_leher": {
+      "ok": true,
+      "ket": ""
+    },
+    "bentuk_dada": {
+      "ok": true,
+      "ket": ""
+    },
+    "paru": {
+      "ok": true,
+      "ket": "Auskultasi : Vesicular breath sounds di seluruh lapang paru, Ronchi -/-, Wheezing -/-"
+    },
+    "jantung": {
+      "ok": true,
+      "ket": ""
+    },
+    "mammae": {
+      "ok": true,
+      "ket": ""
+    },
+    "kgb_thorax": {
+      "ok": true,
+      "ket": ""
+    },
+    "hepar": {
+      "ok": true,
+      "ket": ""
+    },
+    "lien": {
+      "ok": true,
+      "ket": ""
+    },
+    "hernia": {
+      "ok": true,
+      "ket": ""
+    },
+    "bising_usus": {
+      "ok": true,
+      "ket": ""
+    },
+    "ascites": {
+      "ok": true,
+      "ket": ""
+    },
+    "tumor": {
+      "ok": true,
+      "ket": ""
+    },
+    "haemorhoid": {
+      "ok": false,
+      "ket": "Hemoroid interna grade I"
+    },
+    "colok_dubur": {
+      "ok": true,
+      "ket": ""
+    },
+    "testis": {
+      "ok": true,
+      "ket": ""
+    },
+    "prostat": {
+      "ok": true,
+      "ket": ""
+    },
+    "vesica": {
+      "ok": true,
+      "ket": ""
+    },
+    "genitalia_eks_l": {
+      "ok": true,
+      "ket": ""
+    },
+    "ekstremitas_atas": {
+      "ok": true,
+      "ket": "Atas : Normal, Bawah : Normal"
+    },
+    "ekstremitas_bawah": {
+      "ok": true,
+      "ket": ""
+    },
+    "refleks_fisiologis": {
+      "ok": true,
+      "ket": ""
+    },
+    "refleks_patologis": {
+      "ok": true,
+      "ket": ""
+    },
+    "rombeg": {
+      "ok": true,
+      "ket": "Negatif"
+    },
+    "lasseque": {
+      "ok": true,
+      "ket": ""
+    },
+    "tulang_belakang": {
+      "ok": true,
+      "ket": "Tidak ada kelainan"
+    },
+    "visus": {
+      "ok": true,
+      "od": "6/6",
+      "os": "6/6"
+    },
+    "buta_warna": {
+      "ket": "Normal"
+    },
+    "leher": {
+      "ket": "Tidak teraba pembesaran KGB"
+    }
+  },
+  "lab": {
+    "ok": false,
+    "ket": "Kolesterol total meningkat",
+    "darah": {
+      "hb": "14,8",
+      "ht": "44",
+      "leu": "7,5",
+      "led": "5",
+      "trombo": "280",
+      "baso": "0,5",
+      "eos": "3",
+      "neu": "60",
+      "lim": "30",
+      "mono": "6"
+    },
+    "kimia": {
+      "gdp": "92",
+      "gd2pp": "110",
+      "hba1c": "5,3",
+      "kol": "224",
+      "hdl": "45",
+      "ldl": "150",
+      "tg": "130",
+      "ureum": "28",
+      "kreatinin": "0,9",
+      "asam_urat": "5,8",
+      "bil_total": "0,5",
+      "sgot": "20",
+      "sgpt": "22",
+      "alp": "80",
+      "kolinesterase": "",
+      "hbsag": "Non reaktif"
+    },
+    "urin": {
+      "ph": "6",
+      "protein": "Negatif",
+      "reduksi": "Negatif",
+      "albumin": "Negatif",
+      "bilirubin": "Negatif",
+      "urobilinogen": "Normal",
+      "lu": "Negatif",
+      "eu": "0",
+      "sldr": "0",
+      "epitel": "1",
+      "kristal": "Negatif",
+      "jamur": "Negatif",
+      "bakteri": "Negatif",
+      "kehamilan": ""
+    },
+    "feses": {}
+  },
+  "penunjang": {
+    "thorax": "Jantung dan paru tampak normal",
+    "thorax_ok": true,
+    "usg": "Hepar, GB, lien, pankreas, ginjal, VU dalam batas normal",
+    "ekg": "Normal Sinus Rhythm",
+    "ekg_ok": true,
+    "treadmill": "Negatif respon iskemik",
+    "audiometri": {
+      "ad": {
+        "500": "10",
+        "1000": "10",
+        "2000": "15",
+        "3000": "15",
+        "4000": "10",
+        "6000": "20",
+        "8000": "15"
+      },
+      "as": {
+        "500": "15",
+        "1000": "10",
+        "2000": "10",
+        "3000": "15",
+        "4000": "20",
+        "6000": "20",
+        "8000": "25"
+      },
+      "kesimpulan": "ADS : Within Normal Limits"
+    },
+    "spiro": {
+      "vc": "90",
+      "fvc": "92",
+      "fev1": "95",
+      "fev1fvc": "98"
+    },
+    "spiro_kesimpulan": "NORMAL",
+    "kebugaran_metode": "Treadmill",
+    "kebugaran_metode_lain": "Tidak ada",
+    "kebugaran_hasil": "10,2 METs",
+    "framingham": "Rendah",
+    "skor_kv_jakarta": "Rendah"
+  },
+  "kesimpulan": {
+    "derajat": "P3",
+    "kelaikan": 2,
+    "ep_risiko": "tidak",
+    "saran": [
+      "Olahraga teratur minimal 150 menit tiap minggu",
+      "Diet rendah lemak dan kolesterol",
+      "Kontrol ke dokter 3 bulan lagi"
+    ],
+    "pemeriksaan_khusus": [
+      "Tidak ada"
+    ],
+    "penunjang_lain": [
+      "Tidak ada"
+    ],
+    "penjelasan_kelainan": [
+      "Dislipidemia ringan",
+      "Hemoroid interna grade I",
+      "Deviasi septum nasi"
+    ],
+    "pemeriksaan_tambahan": ""
+  }
+}

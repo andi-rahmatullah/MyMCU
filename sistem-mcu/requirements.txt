@@ -1,0 +1,7 @@
+docxtpl
+python-docx
+streamlit
+pandas
+openpyxl
+sqlalchemy
+cryptography
