@@ -5,3 +5,4 @@ pandas
 openpyxl
 sqlalchemy
 cryptography
+pymupdf

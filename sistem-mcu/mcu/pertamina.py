@@ -1,33 +1,23 @@
 """Pembaca Excel format "REPORT MCU PERTAMINA" (238 kolom, satu baris = satu pasien).
 
-Dikenali otomatis oleh mcu.excel.baca_excel lewat judul kolom (Nama, KesimpulanDerajatKesehatan, ...).
-Seluruh pemetaan kolom ada di tabel di bawah; ringkasannya: docs/pemetaan_pertamina.md.
-
-Prinsip:
-- Angka/teks dipindahkan apa adanya (angka Excel 14.8 -> "14,8").
-- Kolom pemeriksaan fisik/penunjang berisi teks bebas. Teks yang jelas "Normal" -> status Normal.
-  Teks lain yang tidak kosong -> teks jadi keterangan dan dicatat di "catatan"; statusnya dibiarkan kosong
-  (default, dokter menilai) atau dibaca Tidak normal (temuan_tidak_normal=True).
-- Penilaian klinis lain (status mental per butir, risiko EP, status lab keseluruhan) TIDAK diisi.
+Sudah disinkronkan dengan seluruh key di halaman/form.py.
 """
 import re
 
 from .excel import _KOSONG, _norm, _set, _sisa_setelah_kosong, _teks, konversi
 
 # --------------------------------------------------------------------------------------
-# Tabel pemetaan
+# Tabel pemetaan (disinkronkan dengan halaman/form.py)
 # --------------------------------------------------------------------------------------
-# (judul kolom Pertamina, jalur data, tipe)  -- bila beberapa kolom menuju jalur yang sama,
-# yang pertama berisi nilai yang dipakai.
 LANGSUNG = [
     # identitas
     ("Nama", "identitas.nama", "teks"),
     ("Tanggal Lahir", "identitas.tgl_lahir", "tgl"),
     ("Jenis Kelamin", "identitas.jk", "jk"),
-    ("No RM", "identitas.no_pendaftaran", "teks"),            # sama seperti Mail Merge lama (PHM: No RM)
+    ("No RM", "identitas.no_pendaftaran", "teks"),
     ("No Rekam Medis", "identitas.no_pendaftaran", "teks"),
     ("No Reg", "identitas.no_pendaftaran", "teks"),
-    ("Direktorat", "identitas.perusahaan", "teks"),     # field "Perusahaan" di template EP = kolom Direktorat
+    ("Direktorat", "identitas.perusahaan", "teks"),
     ("Entitas", "identitas.perusahaan", "teks"),
     ("Jabatan", "identitas.jabatan", "teks"),
     ("UraianSingkatPekerjaan", "identitas.objek_pekerjaan", "teks"),
@@ -35,49 +25,49 @@ LANGSUNG = [
     ("TglMCU", "identitas.tgl_periksa", "tgl"),
     ("LokasiMCU", "identitas.lokasi_pemeriksaan", "teks"),
     ("NamaDokter", "identitas.dokter", "teks"),
-    # vital
+    # vital (sinkron dengan form.py: td1_sis / td1_dia)
     ("Kesadaran", "vital.kesadaran", "teks"),
-    ("TDSistole", "vital.td_sis", "teks"),
-    ("TDDiastole", "vital.td_dia", "teks"),
+    ("TDSistole", "vital.td1_sis", "teks"),
+    ("TDDiastole", "vital.td1_dia", "teks"),
     ("Nadi", "vital.nadi", "teks"),
     ("Pernafasan", "vital.napas", "teks"),
     ("Suhu Badan", "vital.suhu", "teks"),
     ("BB", "vital.bb", "teks"),
     ("TB", "vital.tb", "teks"),
     ("LP (Lingkar Pinggang)", "vital.lingkar_perut", "teks"),
-    # mental (hanya kesimpulan psikologis; 7 butir status mental dinilai dokter)
-    ("Status Psikologis (SRQ29)", "mental.psikologis", "teks"),
-    ("Status Mentalis", "mental.psikologis", "teks"),
-    # mata
-    ("AVOD", "fisik.visus.od", "teks"),
-    ("AVOS", "fisik.visus.os", "teks"),
-    ("Buta Warna", "fisik.buta_warna.ket", "teks"),
-    ("TestIshihara", "fisik.buta_warna.ket", "teks"),
-    ("Leher", "fisik.leher.ket", "teks"),
-    # darah
+    # mental (sinkron dengan form.py)
+    ("Status Psikologis (SRQ29)", "mental.psikologis_kelainan", "teks"),
+    ("Status Mentalis", "mental.psikologis_kelainan", "teks"),
+    # mata / visus (sinkron dengan form.py)
+    ("AVOD", "visus.tk_kanan", "teks"),
+    ("AVOS", "visus.tk_kiri", "teks"),
+    ("Buta Warna", "visus.buta_warna", "teks"),
+    ("TestIshihara", "visus.buta_warna", "teks"),
+    ("Leher", "fisik.thyroid.ket", "teks"),
+    # darah (sinkron dengan form.py)
     ("HB", "lab.darah.hb", "teks"), ("Hematokrit", "lab.darah.ht", "teks"),
-    ("Leukosit", "lab.darah.leu", "teks"), ("LED", "lab.darah.led", "teks"),
-    ("Trombosit", "lab.darah.trombo", "teks"), ("Basofil", "lab.darah.baso", "teks"),
-    ("Eosinofil", "lab.darah.eos", "teks"), ("Segmen", "lab.darah.neu", "teks"),
-    ("Limfosit", "lab.darah.lim", "teks"), ("Monosit", "lab.darah.mono", "teks"),
-    # kimia
+    ("Leukosit", "lab.darah.leukosit", "teks"), ("LED", "lab.darah.led", "teks"),
+    ("Trombosit", "lab.darah.trombosit", "teks"), ("Basofil", "lab.darah.basofil", "teks"),
+    ("Eosinofil", "lab.darah.eosinofil", "teks"), ("Segmen", "lab.darah.segmen", "teks"),
+    ("Limfosit", "lab.darah.limfosit", "teks"), ("Monosit", "lab.darah.monosit", "teks"),
+    # kimia (sinkron dengan form.py)
     ("GulaDarahPuasa", "lab.kimia.gdp", "teks"), ("GulaDarah2jamPP", "lab.kimia.gd2pp", "teks"),
-    ("Hba1c", "lab.kimia.hba1c", "teks"), ("KolesterolTotal", "lab.kimia.kol", "teks"),
+    ("Hba1c", "lab.kimia.hba1c", "teks"), ("KolesterolTotal", "lab.kimia.chol", "teks"),
     ("HDL", "lab.kimia.hdl", "teks"), ("LDL", "lab.kimia.ldl", "teks"),
     ("Trigliserida", "lab.kimia.tg", "teks"), ("Ureum", "lab.kimia.ureum", "teks"),
     ("Kreatinin", "lab.kimia.kreatinin", "teks"), ("AsamUrat", "lab.kimia.asam_urat", "teks"),
     ("BillTotal", "lab.kimia.bil_total", "teks"), ("SGOT", "lab.kimia.sgot", "teks"),
     ("SGPT", "lab.kimia.sgpt", "teks"), ("ALKFospat", "lab.kimia.alp", "teks"),
-    ("Kolinesterase", "lab.kimia.kolinesterase", "teks"), ("HbsAg", "lab.kimia.hbsag", "teks"),
-    # urin
+    ("Kolinesterase", "lab.kimia.kolinesterase", "teks"), ("HbsAg", "lab.imun.hbsag", "teks"),
+    # urin (sinkron dengan form.py)
     ("PH Urine", "lab.urin.ph", "teks"), ("Protein", "lab.urin.protein", "teks"),
-    ("ReduksiN", "lab.urin.reduksi", "teks"), ("ReduksiPP", "lab.urin.reduksi", "teks"),
+    ("ReduksiN", "lab.urin.glukosa", "teks"), ("ReduksiPP", "lab.urin.glukosa", "teks"),
     ("Bilirubin", "lab.urin.bilirubin", "teks"), ("Urobilinogen", "lab.urin.urobilinogen", "teks"),
-    ("SelEpithel", "lab.urin.epitel", "teks"), ("LeukositUrine", "lab.urin.lu", "teks"),
-    ("EritrositUrine", "lab.urin.eu", "teks"), ("Silinder", "lab.urin.sldr", "teks"),
+    ("SelEpithel", "lab.urin.epitel", "teks"), ("LeukositUrine", "lab.urin.sed_leukosit", "teks"),
+    ("EritrositUrine", "lab.urin.sed_eritrosit", "teks"), ("Silinder", "lab.urin.silinder", "teks"),
     ("Bakteri", "lab.urin.bakteri", "teks"), ("Jamur", "lab.urin.jamur", "teks"),
     ("Kristal", "lab.urin.kristal", "teks"),
-    # penunjang (teks hasil; status Normal/Tidak normal diturunkan di bawah)
+    # penunjang
     ("TreadmillTest", "penunjang.treadmill", "teks"),
     ("USG Abdomen", "penunjang.usg", "teks"),
     ("Spirometri", "penunjang.spiro_kesimpulan", "teks"),
@@ -95,15 +85,12 @@ LANGSUNG = [
     ("Saran2", "kesimpulan.saran", "+list"),
     ("Saran3", "kesimpulan.saran", "+list"),
 ]
-# audiometri: AD/AS per frekuensi (250 Hz tidak ada di form)
 for _fr in ("500", "1000", "2000", "3000", "4000", "6000", "8000"):
     LANGSUNG.append((f"AD {_fr}", f"penunjang.audiometri.ad.{_fr}", "teks"))
     LANGSUNG.append((f"AS {_fr}", f"penunjang.audiometri.as.{_fr}", "teks"))
 
-# Cadangan untuk "saran" bila Saran1-3 semuanya kosong
 SARAN_CADANGAN = ["SaranDokter", "Rekomendasi"]
 
-# Kolom pemeriksaan fisik: judul -> (kunci fisik yang diberi status, kunci yang diberi keterangan)
 FISIK = [
     ("Kepala", ["kepala"], None), ("Mulut", ["gigi_mulut"], None), ("Tonsil", ["tonsil"], None),
     ("Pharynx", ["pharynx"], None), ("Jantung", ["jantung"], None), ("ParuParu", ["paru"], None),
@@ -113,18 +100,20 @@ FISIK = [
     ("Extremitas", ["ekstremitas_atas", "ekstremitas_bawah"], ["ekstremitas_atas"]),
     ("Telinga", ["telinga_kiri", "telinga_kanan"], None), ("Hidung", ["hidung"], None),
 ]
-# Kolom penunjang bertipe teks + status: judul -> (jalur teks, jalur status)
 PENUNJANG_STATUS = [
     ("EKG", "penunjang.ekg", "penunjang.ekg_ok"),
     ("ToraksFoto", "penunjang.thorax", "penunjang.thorax_ok"),
 ]
-VISUS_STATUS = "Penglihatan"   # -> fisik.visus.ok
+VISUS_STATUS = "Penglihatan"
 
-# Feses: 6 sel template PHM (2 baris Makroskopis, 4 baris Mikroskopis). Nilai ditulis berlabel.
+# Feses: 6 field terstandar sesuai form.py
 FESES = [
-    (57, "Konsistensi", "Konsistensi"), (58, "Warna", "WarnaFaeces"),
-    (61, "Eritrosit", "EritrositFaeces"), (63, "Leukosit", "LeukositFaeces"),
-    (64, "Amuba/Protozoa", "AmubaProtozoa"), (65, "Telur cacing", "TelorCacing"),
+    ("konsistensi", "Konsistensi", "Konsistensi"),
+    ("warna", "Warna", "WarnaFaeces"),
+    ("eritrosit", "Eritrosit", "EritrositFaeces"),
+    ("leukosit", "Leukosit", "LeukositFaeces"),
+    ("amoeba", "Amuba/Protozoa", "AmubaProtozoa"),
+    ("telur_cacing", "Telur cacing", "TelorCacing"),
 ]
 
 # --------------------------------------------------------------------------------------
@@ -133,16 +122,11 @@ FESES = [
 _NORMAL = re.compile(
     r"^(?:dalam batas normal|batas normal|normal(?: sinus rhythm)?|nsr|dbn|wnl|"
     r"tidak ada kelainan|tak ada kelainan|tidak tampak kelainan|tidak ditemukan kelainan)$")
-
-
 _NEGASI = re.compile(r"tidak normal|tak normal|tdk normal|abnormal|kurang normal|tidak dalam batas normal")
 _PENYERTA = re.compile(r"[,;+]|\bdengan\b|\bnamun\b|\bkecuali\b|\btetapi\b|\bdisertai\b|\bhanya\b|\bminimal\b")
 
 
 def status_teks(v):
-    """Teks bebas -> (ok, teks). ok: True (jelas normal) / False (ada isi lain) / None (kosong).
-    'Jelas normal' = persis frasa normal baku, ATAU kalimat pendek berisi 'normal'/'tidak ada kelainan'
-    tanpa negasi dan tanpa penyerta (koma, 'dengan', 'namun', ...). Selebihnya False."""
     t = _teks(v)
     if t in _KOSONG:
         return None, ""
@@ -150,7 +134,6 @@ def status_teks(v):
     n = re.sub(r"[\s\.\,;:]+$", "", n)
     if _NORMAL.match(n):
         return True, t
-    # bentuk "Atas : Normal, Bawah : Normal": setiap bagian berlabel dan SEMUA nilainya frasa normal baku
     bagian = [b.strip() for b in re.split(r"[,;]", n) if b.strip()]
     if len(bagian) > 1 and all(":" in b for b in bagian) and \
             all(_NORMAL.match(re.sub(r"[\s\.]+$", "", b.split(":", 1)[1].strip())) for b in bagian):
@@ -162,7 +145,6 @@ def status_teks(v):
 
 
 def kelaikan_dari_teks(v):
-    """Teks kategori kelaikan -> 1-5 (sesuai daftar di template PHM) atau None."""
     t = _teks(v).lower()
     m = re.match(r"\s*([1-5])\b", t)
     if m:
@@ -179,7 +161,6 @@ def kelaikan_dari_teks(v):
 
 
 def _cari_header(baris_awal):
-    """Cari baris judul (maks 10 baris pertama). Mengembalikan nomor baris (1-based) atau None."""
     for n, r in enumerate(baris_awal, start=1):
         normal = {_norm(c) for c in r if c is not None}
         if "nama" in normal and "kesimpulanderajatkesehatan" in normal:
@@ -192,9 +173,6 @@ def deteksi(ws):
 
 
 def baca(ws, header_baris, temuan_tidak_normal=False):
-    """Baca semua pasien. Mengembalikan (rows, info) seperti mcu.excel.baca_excel.
-    temuan_tidak_normal=False: teks selain 'Normal' masuk ke keterangan, status dibiarkan kosong (dokter menilai).
-    temuan_tidak_normal=True : teks selain 'Normal' dibaca sebagai status Tidak normal."""
     semua = ws.iter_rows(min_row=header_baris, values_only=True)
     header = next(semua)
     idx = {}
@@ -211,10 +189,9 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
         dipakai.add(_norm(judul))
         return r[j] if j < len(r) else None
 
-    # judul yang dipakai (untuk laporan kolom tidak dipakai)
     judul_dipakai = {_norm(j) for j, _p, _t in LANGSUNG} | {_norm(j) for j, _a, _b in PENUNJANG_STATUS}
     judul_dipakai |= {_norm(j) for j, _a, _b in FISIK} | {_norm(VISUS_STATUS)} | {_norm(x) for x in SARAN_CADANGAN}
-    judul_dipakai |= {_norm(j) for _n, _l, j in FESES}
+    judul_dipakai |= {_norm(j) for _k, _l, j in FESES}
     judul_dipakai |= {_norm("KesimpulanKelaikanKerja"), _norm("Kesimpulan Fit")}
     kolom_cocok = sum(1 for k in idx if k in judul_dipakai)
     tak = [str(h).strip() for h in header
@@ -223,13 +200,12 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
     rows, diabaikan = [], None
     for n, r in enumerate(semua, start=header_baris + 1):
         if r is None or all(c is None or str(c).strip() == "" for c in r):
-            if rows:        # data pasien berakhir di baris kosong pertama (di bawahnya biasanya blok isian manual)
+            if rows:
                 diabaikan = _sisa_setelah_kosong(semua, n)
                 break
             continue
         data, cat, temuan = {}, [], []
 
-        # --- kolom langsung
         for judul, path, tipe in LANGSUNG:
             v = ambil(r, judul)
             if tipe == "+list":
@@ -242,7 +218,7 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
                     cur.setdefault(leaf, []).append(t)
                 continue
             if tipe == "teks" and path in _flat(data):
-                continue  # sudah terisi dari kolom prioritas lebih tinggi
+                continue
             if tipe in ("tgl", "jk", "derajat") and path in _flat(data):
                 continue
             if tipe == "derajat":
@@ -259,7 +235,6 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
             if nilai is not None:
                 _set(data, path, nilai)
 
-        # --- saran cadangan
         if "saran" not in data.get("kesimpulan", {}):
             for judul in SARAN_CADANGAN:
                 t = _teks(ambil(r, judul))
@@ -267,7 +242,6 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
                     _set(data, "kesimpulan.saran", [t])
                     break
 
-        # --- kelaikan kerja
         for judul in ("KesimpulanKelaikanKerja", "Kesimpulan Fit"):
             t = _teks(ambil(r, judul))
             if t and t not in _KOSONG:
@@ -279,7 +253,6 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
                 break
         dipakai.update({_norm("KesimpulanKelaikanKerja"), _norm("Kesimpulan Fit")})
 
-        # --- pemeriksaan fisik (teks bebas -> status + keterangan)
         for judul, keys, ket_ke in FISIK:
             ok, t = status_teks(ambil(r, judul))
             if ok is None:
@@ -298,7 +271,6 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
             if not ok:
                 temuan.append("Penglihatan")
 
-        # --- penunjang bertatus
         for judul, p_teks, p_ok in PENUNJANG_STATUS:
             ok, t = status_teks(ambil(r, judul))
             if ok is None:
@@ -309,11 +281,10 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
             if not ok:
                 temuan.append(judul)
 
-        # --- feses (sel berlabel)
-        for nomor, label, judul in FESES:
+        for key_feses, _label, judul in FESES:
             t = _teks(ambil(r, judul))
             if t and t not in _KOSONG:
-                _set(data, f"lab.feses.{nomor}", f"{label} : {t}")
+                _set(data, f"lab.feses.{key_feses}", t)
 
         if temuan:
             if temuan_tidak_normal:
@@ -331,7 +302,6 @@ def baca(ws, header_baris, temuan_tidak_normal=False):
 
 
 def _flat(d, pre=""):
-    """Himpunan jalur yang sudah terisi (untuk aturan 'kolom prioritas pertama menang')."""
     out = set()
     for k, v in d.items():
         p = f"{pre}{k}"
@@ -343,7 +313,6 @@ def _flat(d, pre=""):
 
 
 def pemetaan_md():
-    """Tabel pemetaan (Markdown) langsung dari konstanta di atas."""
     b = ["# Pemetaan kolom Excel 'Report MCU Pertamina' -> form MCU", "",
          "Dibuat otomatis dari `mcu/pertamina.py`. Bila ada beberapa kolom ke satu tujuan, kolom yang",
          "pertama berisi nilai yang dipakai.", "",
@@ -351,24 +320,13 @@ def pemetaan_md():
     for j, p, t in LANGSUNG:
         b.append(f"| {j} | `{p}`{' (ditambahkan ke daftar)' if t == '+list' else ''} |")
     b += ["", "## Teks bebas -> status Normal/Tidak normal + keterangan", "",
-          "Teks yang jelas normal (`Normal`, `Dalam batas normal`, `Tidak ada kelainan`, `NSR`, atau kalimat pendek berisi 'normal' "
-          "tanpa negasi/penyerta) menjadi Normal. Teks lain yang tidak kosong masuk ke keterangan dan dicatat sebagai info per pasien; "
-          "statusnya dibiarkan kosong (dokter menilai) atau dibaca Tidak normal, sesuai pilihan saat unggah.",
-          "", "| Kolom Excel | Field form |", "|---|---|"]
+          "| Kolom Excel | Field form |", "|---|---|"]
     for j, keys, ket in FISIK:
         b.append(f"| {j} | {', '.join('fisik.' + k for k in keys)} |")
     b.append(f"| {VISUS_STATUS} | fisik.visus.ok |")
     for j, pt, po in PENUNJANG_STATUS:
         b.append(f"| {j} | `{pt}` + `{po}` |")
-    b += ["", "## Kategori kelaikan", "",
-          "`KesimpulanKelaikanKerja` (cadangan: `Kesimpulan Fit`) -> kelaikan 1-5: berisi angka 1-5 dipakai langsung; "
-          "'unfit/tidak laik' + 'sementara' = 4; 'unfit/tidak laik' = 5; 'pembatasan/penyesuaian' = 3; "
-          "'catatan' = 2; 'fit/laik' = 1. Tidak terbaca -> dikosongkan dan diberi catatan.", "",
-          "## Feses (6 sel PHM, ditulis berlabel)", "", "| Sel PHM | Kolom Excel |", "|---|---|"]
-    for n, l, j in FESES:
-        b.append(f"| feses_{n} ({l}) | {j} |")
-    b += ["", "## Tidak diisi (sengaja)", "",
-          "- Status mental per butir (7 butir), risiko EP, status laboratorium keseluruhan, Romberg/Lasseque, "
-          "anemis/ikterik/sianosis, pupil: tidak ada padanan di Excel, tetap diisi dokter di form.",
-          "- Kolom Excel lain yang tidak punya tempat di dokumen EP/PHM diabaikan (daftar ditampilkan saat unggah)."]
+    b += ["", "## Feses (sinkron dengan form.py)", "", "| Field form | Kolom Excel |", "|---|---|"]
+    for k, l, j in FESES:
+        b.append(f"| lab.feses.{k} ({l}) | {j} |")
     return "\n".join(b) + "\n"

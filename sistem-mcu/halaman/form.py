@@ -1,5 +1,5 @@
 """Halaman Form Input MCU: 6 langkah pengisian data, simpan draf, selesai (final), & cetak PDF.
-Sudah dilengkapi seluruh field untuk template: EP 1, Pertamina Hulu Mahakam (PHM), & PHR (FTW_F002 / F-003).
+Satu form terstandar untuk semua track: EP 1, Pertamina Hulu Mahakam (PHM), PHR (FTW_F002 / F-003), & track tambahan.
 """
 import io
 from pathlib import Path
@@ -16,18 +16,31 @@ from mcu.skema import DERAJAT, KELAIKAN, RISIKO_EP
 # 1. INISIALISASI STATUS HALAMAN & MESIN FORM
 # =========================================================
 FOLDER = Path(__file__).resolve().parent.parent
+FOLDER_TTD = FOLDER / "assets" / "ttd"
 USER = st.session_state["user"]
 REC = st.session_state.get("rec")
 DISABLED = bool(REC and REC["status"] == "final")
 BOLEH_BUAT = L.boleh(USER, "buat")
 BOLEH_FINAL = L.boleh(USER, "final")
 
-# Daftar dropdown dokter (nama harus cocok dengan file PNG di folder assets/ttd/)
-DAFTAR_DOKTER = {
-    "Dr. Tri Suji Wati": "Dr. Tri Suji Wati",
-    "Dr. Joko Yustono": "Dr. Joko Yustono",
-    "Dr. Sandramudi": "Dr. Sandramudi",
-}
+
+def _muat_daftar_dokter() -> dict:
+    """Bangun daftar dropdown dokter dari daftar bawaan + semua file PNG/JPG di assets/ttd/."""
+    daftar = {
+        "Dr. Tri Suji Wati": "Dr. Tri Suji Wati",
+        "Dr. Joko Yustono": "Dr. Joko Yustono",
+        "Dr. Sandramudi": "Dr. Sandramudi",
+    }
+    if FOLDER_TTD.exists():
+        for f in sorted(FOLDER_TTD.iterdir()):
+            if f.suffix.lower() in (".png", ".jpg", ".jpeg"):
+                nama_file = f.stem.replace("_", " ").title()
+                if nama_file and nama_file not in daftar:
+                    daftar[nama_file] = nama_file
+    return daftar
+
+
+DAFTAR_DOKTER = _muat_daftar_dokter()
 
 if "_muat" not in st.session_state and "identitas.nama" not in st.session_state and "_draf" in st.session_state:
     st.session_state["_muat"] = st.session_state["_draf"]
@@ -138,7 +151,7 @@ def langkah_1_pasien():
             F.tanggal("Tanggal Follow Up (PHR)", "identitas.tgl_follow_up")
             F.teks("Lokasi pemeriksaan", "identitas.lokasi_pemeriksaan")
         with c2:
-            F.teks("Dokter pemeriksa", "identitas.dokter")
+            F.pilih("Dokter pemeriksa", "identitas.dokter", DAFTAR_DOKTER, default_kosong=True)
             F.pilih(
                 "Matriks (PHR F-003)",
                 "identitas.matriks",
@@ -218,7 +231,6 @@ def langkah_2_vital():
         with c2:
             F.teks("Berat Badan Ideal (kg)", "vital.bbi", placeholder="mis. 55.0 - 65.0")
 
-        # --- Tambahan khusus EP 1 ---
         st.subheader("Tanda Umum & Neurologis Dasar (EP 1)")
         c1, c2, c3 = st.columns(3)
         with c1:
@@ -232,7 +244,6 @@ def langkah_2_vital():
             F.pilih("Pupil (Midriasis / Miosis)", "vital.pupil_ukuran", {"Normal / Isokor": "Normal / Isokor", "Midriasis": "Midriasis", "Miosis": "Miosis"}, default_kosong=True)
             F.pilih("Refleks Cahaya Langsung", "vital.pupil_refleks", {"Normal (+/+)": "Normal (+/+)", "Menurun": "Menurun", "Tidak Ada (-/-)": "Tidak Ada (-/-)"}, default_kosong=True)
 
-        # --- Status Mentalis 7 Poin (PHM) & Gejala EP ---
         st.subheader("Status Mentalis (PHM) & Gejala Psikis (EP)")
         c1, c2 = st.columns(2)
         with c1:
@@ -247,7 +258,6 @@ def langkah_2_vital():
             F.teks("Gejala yang dilingkari (EP)", "mental.gejala_ep", placeholder="mis. Cemas, Sulit tidur (kosong jika tidak ada)")
         F.area("Kondisi Psikologis — Kelainan (PHM)", "mental.psikologis_kelainan", placeholder="Tulis jika tidak normal")
 
-        # --- Visus Lengkap (PHR FTW_F002 & PHM) ---
         st.subheader("Pemeriksaan Visus & Mata (PHR & PHM)")
         _grid_teks([
             ("Tanpa Koreksi — Kanan (VOD)", "visus.tk_kanan"),
@@ -299,12 +309,12 @@ def langkah_3_fisik():
         c1, c2 = st.columns(2)
         with c1:
             F.teks("Anamnesa THT", "fisik.tht_anamnesa", "Tidak Ada Keluhan")
-            F.teks("Telinga Kanan", "fisik.telinga_kanan", "Normal")
-            F.teks("Telinga Kiri", "fisik.telinga_kiri", "Normal")
-            F.teks("Hidung", "fisik.hidung", "Normal")
+            F.teks("Telinga Kanan", "fisik.telinga_kanan.ket", "Normal")
+            F.teks("Telinga Kiri", "fisik.telinga_kiri.ket", "Normal")
+            F.teks("Hidung", "fisik.hidung.ket", "Normal")
         with c2:
-            F.teks("Tenggorokan / Pharynx", "fisik.pharynx", "Normal")
-            F.teks("Tonsil", "fisik.tonsil", "Normal")
+            F.teks("Tenggorokan / Pharynx", "fisik.pharynx.ket", "Normal")
+            F.teks("Tonsil", "fisik.tonsil.ket", "Normal")
             F.teks("Kesimpulan THT", "fisik.tht_kesimpulan", "Normal")
             F.area("Saran THT", "fisik.tht_saran", "Tidak Ada")
 
@@ -629,7 +639,7 @@ def langkah_6_kesimpulan_input():
             F.pilih("Harus Menggunakan Kacamata?", "kesimpulan.pakai_kacamata", {"Tidak": "Tidak", "Ya": "Ya"}, default_kosong=True)
             F.pilih("Harus Menggunakan Alat Bantu Dengar?", "kesimpulan.pakai_alat_dengar", {"Tidak": "Tidak", "Ya": "Ya"}, default_kosong=True)
         with c3:
-            F.teks("Dokter Penandatangan (jika berbeda)", "kesimpulan.dokter_ttd")
+            F.pilih("Dokter Penandatangan (jika berbeda)", "kesimpulan.dokter_ttd", DAFTAR_DOKTER, default_kosong=True)
             F.tanggal("Tanggal Tanda Tangan", "kesimpulan.tgl_ttd")
 
         st.caption("Satu butir per baris pada kotak di bawah (nomor 1–4 pada PHR akan diambil otomatis dari baris).")
